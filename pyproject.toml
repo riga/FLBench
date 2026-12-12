@@ -1,0 +1,198 @@
+[build-system]
+requires = ["hatchling~=1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "flbench"
+version = "0.1.0"
+description = "Testbench for federated learning (FL) studies in healthcare settings."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [
+  {name = "Marcel Rieger", email = "marcel.rieger@cern.ch"},
+]
+keywords = [
+  "ML",
+  "FL",
+  "flower",
+  "camelyon17",
+]
+classifiers = [
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Development Status :: 4 - Beta",
+  "Operating System :: OS Independent",
+  "License :: OSI Approved :: BSD License",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+  "Topic :: System :: Distributed Computing",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Information Technology",
+  "Intended Audience :: Healthcare Industry",
+]
+dependencies = [
+  "flwr[simulation]~=1.46.0",
+  "ipykernel~=7.4.0",
+  "matplotlib~=3.11.2",
+  "mplhep~=1.4.0",
+  "mypy~=2.4.1",
+  "numpy~=2.5.5",
+  "opacus~=1.6.0",
+  "pandas~=3.1.2",
+  "pillow~=13.0.0",
+  "pre-commit~=4.7.0",
+  "pyyaml~=6.0.4",
+  "rich~=14.3.4",
+  "scikit-learn~=1.10.0",
+  "scipy~=1.18.1",
+  "tenseal~=0.3.18",
+  "tensorboard~=2.22.0",
+  "torch~=2.15.0",
+  "types-docutils~=0.23.1",
+  "types-pyyaml~=6.0.12",
+  "typing_extensions~=4.16.0",
+  "uniplot~=0.25.0",
+  "zstandard~=0.26.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/riga/FLBench"
+Repository = "https://github.com/riga/FLBench.git"
+Issues = "https://github.com/riga/FLBench/issues"
+
+[tool.hatch]
+metadata.allow-direct-references = true
+
+[tool.ruff]
+line-length = 120
+src = ["src"]
+exclude = []
+
+[tool.ruff.lint]
+preview = true
+ignore = [
+  "PLR",
+  "return-in-generator",
+  "zip-without-explicit-strict",
+  "module-import-not-at-top-of-file",
+  "logging-f-string",
+  "missing-required-import",
+  "single-line-implicit-string-concatenation",
+  "redefined-for-or-with-target",
+  "lambda-assignment",
+  "string-literal-in-exception",
+  "f-string-in-exception",
+  "needless-bool",
+  "unused-suppression-comment",
+  "noqa-comments",
+  "import-outside-top-level",
+  "global-statement",
+  "bad-dunder-method-name",
+  "too-many-statements-in-try-clause",
+  "mutable-class-default",
+  "quadratic-list-summation",
+  "used-dummy-variable",
+  "non-empty-init-module",
+  "unnecessary-assign",
+  "unnecessary-collection-call",
+  "non-pep695-type-alias",
+]
+select = [
+  "E",
+  "F",
+  "W",  # flake8
+  "B",  # flake8-bugbear
+  "I",  # isort
+  "C4",  # flake8-comprehensions
+  "EM",  # flake8-errmsg
+  "ICN",  # flake8-import-conventions
+  "ISC",  # flake8-implicit-str-concat
+  "G",  # flake8-logging-format
+  "PGH",  # pygrep-hooks
+  "PIE",  # flake8-pie
+  "PL",  # pylint
+  "PT",  # flake8-pytest-style
+  "RET",  # flake8-return
+  "RUF",  # ruff-specific
+  "SIM",  # flake8-simplify
+  "UP",  # pyupgrade
+  "YTT",  # flake8-2020
+  "EXE",  # flake8-executable
+  "missing-trailing-comma",
+  "too-many-blank-lines",
+]
+unfixable = [
+  "unused-variable",
+]
+flake8-unused-arguments.ignore-variadic-names = true
+typing-modules = ["flbench._types"]
+isort.required-imports = ["from __future__ import annotations"]
+
+[tool.mypy]
+strict = false
+files = ["src/flbench"]
+exclude = ["modules"]
+disable_error_code = ["no-redef", "no-untyped-def", "valid-type", "method-assign"]
+warn_unreachable = true
+warn_redundant_casts = true
+warn_unused_ignores = false
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+ignore_missing_imports = true
+check_untyped_defs = true
+show_error_codes = true
+pretty = true
+
+[tool.flwr.app]
+publisher = "riga"
+
+[tool.flwr.app.components]
+serverapp = "flbench.ml.federated:server_app"
+clientapp = "flbench.ml.federated:client_app"
+
+[tool.flwr.app.config]
+# cnn settings
+num-clients = 5
+num-rounds = 100
+local-steps = 100
+# optimizer of the local training: adamw or sgd (plain, without momentum)
+optimizer = "adamw"
+learning-rate = 1e-3
+weight-decay = 0.05
+lr-factor = 0.3
+lr-patience = 4
+min-lr-scale = 1e-3
+stopping-patience = 6
+batch-size = 512
+valid-batch-size = 1024
+width = 16
+augment = "geometric"
+seed = 1
+test-split = 0.2
+valid-split = 0.2
+mmap = true
+# federation strategy: fedavg, fedprox, fedadam or scaffold
+strategy = "fedavg"
+# strength of the proximal term of fedprox
+fedprox-mu = 1.0
+# server optimizer of fedadam
+fedadam-lr = 0.01
+fedadam-beta1 = 0.9
+fedadam-beta2 = 0.99
+fedadam-tau = 1e-3
+# server learning rate of scaffold, and number of batches to estimate the client control variates
+scaffold-lr = 1.0
+scaffold-batches = 10
+# dp-sgd per hospital: target epsilon over all rounds (disabled when <= 0), delta (1 / number of training patches when
+# <= 0) and clipping norm of the per-sample gradients
+dp-epsilon = 0.0
+dp-delta = 0.0
+dp-clip = 1.0
+# ckks encryption of the client updates, and a diagnostic comparison of the encrypted with the plain mean on the server
+ckks = false
+ckks-check = false

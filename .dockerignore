@@ -1,0 +1,17 @@
+# exclude everything by default
+*
+
+# include exceptions
+!pyproject.toml
+!README.md
+!LICENSE
+!env.sh
+!src
+!docker/entrypoint.sh
+!docker/gen_certs.sh
+
+# exclude common unwanted files (within exceptions)
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+**/._*

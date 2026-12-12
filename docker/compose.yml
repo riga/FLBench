@@ -1,0 +1,111 @@
+# Local Flower federation.
+#
+# - one SuperLink and five SuperNodes, one per hospital
+# - every SuperNode only gets the data of its own hospital (read-only) and its own network
+# - connections are tls encrypted, create the certificates with certs/create_certs.sh first
+
+name: flbench
+
+x-hospital: &hospital
+  image: flbench:latest
+  command:
+    - flower-supernode
+    - --superlink=superlink:8000
+    - --root-certificates=/certs/ca.crt
+  depends_on:
+    - superlink
+
+services:
+  superlink:
+    image: flbench:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command:
+      - flower-superlink
+      - --host=0.0.0.0
+      - --port=8000
+      - --database=/data/state.db
+      - --ssl-ca-certfile=/certs/ca.crt
+      - --ssl-certfile=/certs/server.pem
+      - --ssl-keyfile=/certs/server.key
+    ports:
+      - "127.0.0.1:${FLB_SUPERLINK_PORT:-8000}:8000"
+    volumes:
+      - ${FLB_OUTPUT_DIR:-${FLB_DATA_DIR:?FLB_DATA_DIR must be set}/output}:/data/output
+      - ./certs/ca.crt:/certs/ca.crt:ro
+      - ./certs/server.pem:/certs/server.pem:ro
+      - ./certs/server.key:/certs/server.key:ro
+    networks:
+      - superlink
+      - hospital0
+      - hospital1
+      - hospital2
+      - hospital3
+      - hospital4
+
+  hospital0:
+    <<: *hospital
+    environment:
+      FLB_HOSPITAL: 0
+    volumes:
+      - ${FLB_CAMELYON_DIR:-${FLB_DATA_DIR:?FLB_DATA_DIR must be set}/camelyon17}/hospital_0:/data/camelyon17/hospital_0:ro
+      - ./certs/ca.crt:/certs/ca.crt:ro
+    networks:
+      - hospital0
+
+  hospital1:
+    <<: *hospital
+    environment:
+      FLB_HOSPITAL: 1
+    volumes:
+      - ${FLB_CAMELYON_DIR:-${FLB_DATA_DIR:?FLB_DATA_DIR must be set}/camelyon17}/hospital_1:/data/camelyon17/hospital_1:ro
+      - ./certs/ca.crt:/certs/ca.crt:ro
+    networks:
+      - hospital1
+
+  hospital2:
+    <<: *hospital
+    environment:
+      FLB_HOSPITAL: 2
+    volumes:
+      - ${FLB_CAMELYON_DIR:-${FLB_DATA_DIR:?FLB_DATA_DIR must be set}/camelyon17}/hospital_2:/data/camelyon17/hospital_2:ro
+      - ./certs/ca.crt:/certs/ca.crt:ro
+    networks:
+      - hospital2
+
+  hospital3:
+    <<: *hospital
+    environment:
+      FLB_HOSPITAL: 3
+    volumes:
+      - ${FLB_CAMELYON_DIR:-${FLB_DATA_DIR:?FLB_DATA_DIR must be set}/camelyon17}/hospital_3:/data/camelyon17/hospital_3:ro
+      - ./certs/ca.crt:/certs/ca.crt:ro
+    networks:
+      - hospital3
+
+  hospital4:
+    <<: *hospital
+    environment:
+      FLB_HOSPITAL: 4
+    volumes:
+      - ${FLB_CAMELYON_DIR:-${FLB_DATA_DIR:?FLB_DATA_DIR must be set}/camelyon17}/hospital_4:/data/camelyon17/hospital_4:ro
+      - ./certs/ca.crt:/certs/ca.crt:ro
+    networks:
+      - hospital4
+
+networks:
+  # network of the superlink towards the host
+  superlink: {}
+
+  # one internal network per hospital (only to superlink)
+  hospital0:
+    internal: true
+  hospital1:
+    internal: true
+  hospital2:
+    internal: true
+  hospital3:
+    internal: true
+  hospital4:
+    internal: true
