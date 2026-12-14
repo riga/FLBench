@@ -23,7 +23,7 @@ FLBench studies federated learning on a realistic medical task.
 
 ## Project setup
 
-Setup locally in an environment with Python 3.13 (or newer) installed:
+Setup locally in an environment with Python 3.13 (or newer):
 
 ```bash
 pip install -e .
@@ -31,15 +31,14 @@ pre-commit install
 
 # for local pytorch with GPU support
 pip install torch --index-url https://download.pytorch.org/whl/cu126
+
+# source the environment setup script
+source env.sh ""
 ```
 
 The project relies on configurable paths for finding data, and storing model checkpoints, plots, etc.
 Of particular importance are `FLB_CAMELYON_DIR` and `FLB_OUTPUT_DIR`, which can / should be set **before** the environment setup.
 In any case, `env.sh` will choose sensible defaults and should be sourced before running commands.
-
-```shell
-source env.sh ""
-```
 
 ## Example commands
 
@@ -87,6 +86,9 @@ python -m flbench eval cnn --all-hospitals "$FLB_OUTPUT_DIR/models/cnn/cnn__loca
 ```
 
 ### Results
+
+The following commands are simple examples.
+For all results and commands, see the [results.ipynb](./notebooks/results.ipynb) notebook.
 
 ```bash
 # cross-hospital matrix of test accuracies
