@@ -1,6 +1,6 @@
 # Testbench for federated learning (FL) studies in healthcare settings
 
-![Python version](https://img.shields.io/badge/Python-%E2%89%A53.13-blue) [![CI](https://github.com/riga/FLBench_dev/actions/workflows/ci.yml/badge.svg)](https://github.com/riga/FLBench_dev/actions/workflows/ci.yml)
+![Python version](https://img.shields.io/badge/Python-%E2%89%A53.13-blue) [![CI](https://github.com/riga/FLBench_/actions/workflows/ci.yml/badge.svg)](https://github.com/riga/FLBench/actions/workflows/ci.yml)
 
 > [!NOTE]
 > The code base grew out of a purely local training setup, and support for FL was added later.
