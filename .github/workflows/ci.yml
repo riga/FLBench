@@ -35,19 +35,26 @@ jobs:
         with:
           python-version: ${{ matrix.version.python }}
 
+      - name: Resolve dependencies
+        run: |
+          pip install -U pip
+          pip install --dry-run --ignore-installed --report report.json -e . --extra-index-url https://download.pytorch.org/whl/cpu
+          jq -r '.install[].metadata | select(.name != "flbench") | "\(.name)==\(.version)"' report.json | sort > requirements.txt
+
       - name: Restore venv
         id: venv-cache
         uses: actions/cache@v6
         with:
           path: .venv
-          key: venv-${{ runner.os }}-${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('pyproject.toml') }}
+          key: venv-${{ runner.os }}-${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: venv-${{ runner.os }}-${{ steps.setup-python.outputs.python-version }}-
 
       - name: Install
         if: steps.venv-cache.outputs.cache-hit != 'true'
         run: |
-          python -m venv .venv
+          [ -d .venv ] || python -m venv .venv
           .venv/bin/pip install -U pip
-          .venv/bin/pip install -e . --extra-index-url https://download.pytorch.org/whl/cpu
+          .venv/bin/pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
       - name: Activate venv
         run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
