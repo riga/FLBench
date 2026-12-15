@@ -30,14 +30,27 @@ jobs:
           submodules: true
 
       - name: Setup python
+        id: setup-python
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.version.python }}
 
+      - name: Restore venv
+        id: venv-cache
+        uses: actions/cache@v6
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('pyproject.toml') }}
+
       - name: Install
+        if: steps.venv-cache.outputs.cache-hit != 'true'
         run: |
-          pip install -U pip setuptools wheel
-          pip install .
+          python -m venv .venv
+          .venv/bin/pip install -U pip
+          .venv/bin/pip install -e . --extra-index-url https://download.pytorch.org/whl/cpu
+
+      - name: Activate venv
+        run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Run pre-commit hook 'manual'
         uses: pre-commit/action@v3.0.1
