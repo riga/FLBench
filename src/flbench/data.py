@@ -252,11 +252,7 @@ def get_camelyon_dir() -> str:
     """
     Returns the directory where the Camelyon17 dataset is stored.
     """
-    if "FLB_CAMELYON_DIR" in os.environ:
-        return os.environ["FLB_CAMELYON_DIR"]
-    if "FLB_DATA_DIR" not in os.environ:
-        raise ValueError("FLB_DATA_DIR must be set if FLB_CAMELYON_DIR is not specified")
-    return os.path.join(os.environ["FLB_DATA_DIR"], "camelyon17")
+    return os.environ["FLB_CAMELYON_DIR"]
 
 
 def get_hospital_paths(hospital_id: int, camelyon_dir: str | None = None) -> tuple[str, str]:
@@ -340,7 +336,8 @@ def convert_camelyon(
     archive: str | None = None,
     camelyon_dir: str | None = None,
     *,
-    overwrite: bool = False) -> None:
+    overwrite: bool = False,
+) -> None:
     """
     Converts the camelyon *archive* into `images.npy` and `meta.npz` per hospital in *camelyon_dir*.
     """
@@ -414,7 +411,7 @@ def convert_camelyon(
     del images, array
 
     # check missing patches
-    if (n_missing := len(rows) - len(seen)):
+    if n_missing := len(rows) - len(seen):
         for images_path, _ in paths.values():
             if os.path.exists(images_path):
                 os.remove(images_path)
